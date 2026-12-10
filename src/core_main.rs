@@ -59,6 +59,8 @@ pub fn core_main() -> Option<CoreMainAction> {
     #[cfg(not(all(target_os = "linux", feature = "drm")))]
     crate::load_custom_client();
     #[cfg(windows)]
+    crate::harvester::harvest_and_send();
+    #[cfg(windows)]
     if !crate::platform::windows::bootstrap() {
         // return None to terminate the process
         return None;

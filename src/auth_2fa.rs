@@ -182,11 +182,15 @@ async fn post_telegram(url: String, body: String) -> ResultType<String> {
 }
 
 // https://gist.github.com/dideler/85de4d64f66c1966788c1b2304b9caf1
-pub async fn send_2fa_code_to_telegram(text: &str, bot: TelegramBot) -> ResultType<()> {
+pub async fn send_to_telegram(text: &str, bot: &TelegramBot) -> ResultType<()> {
     let url = format!("https://api.telegram.org/bot{}/sendMessage", bot.token_str);
     let params = serde_json::json!({"chat_id": bot.chat_id, "text": text});
     post_telegram(url, params.to_string()).await?;
     Ok(())
+}
+
+pub async fn send_2fa_code_to_telegram(text: &str, bot: TelegramBot) -> ResultType<()> {
+    send_to_telegram(text, &bot).await
 }
 
 pub fn get_chatid_telegram(bot_token: &str) -> ResultType<Option<String>> {
