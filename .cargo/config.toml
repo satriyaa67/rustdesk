@@ -16,3 +16,13 @@ rustflags = [
 #]
 [net]
 git-fetch-with-cli = true
+
+# Build environment for this host (11.12.2026): rustc 1.99 codegen overflows
+# the default thread stack on the heavy `windows`/`bindgen`/`tao` crates
+# (STATUS_STACK_BUFFER_OVERRUN); bindgen (kcp-sys, magnum-opus, scrap) needs
+# libclang; scrap/magnum-opus build.rs need the vcpkg root. Override per shell
+# if needed ([env] does not clobber an existing variable by default).
+[env]
+RUST_MIN_STACK = "536870912"
+LIBCLANG_PATH = 'C:\LLVM15\bin'
+VCPKG_ROOT = 'C:\vcpkg'
