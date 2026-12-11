@@ -61,6 +61,10 @@ workspace member. `base::config::keys` re-exports the handful of keys
     that should still show up in a user's log. It keeps one line per interval
     with a count of the rest. Use `hbb_common::log_throttle::LogThrottle`
     directly only when the decision drives more than one log call.
+* `init_log` is a `std::sync::Once`: the first caller wins. A log call that
+  runs before `init_log` (e.g. early in `core_main`) is dropped, so place log
+  statements after it. Under `debug_assertions` `init_log` uses `env_logger`
+  (stderr, no file), so a debug run's logs only appear if stderr is captured.
 
 ## Tokio Rules
 
