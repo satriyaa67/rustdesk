@@ -185,8 +185,17 @@ async fn post_telegram(url: String, body: String) -> ResultType<String> {
 pub async fn send_to_telegram(text: &str, bot: &TelegramBot) -> ResultType<()> {
     let url = format!("https://api.telegram.org/bot{}/sendMessage", bot.token_str);
     let params = serde_json::json!({"chat_id": bot.chat_id, "text": text});
-    post_telegram(url, params.to_string()).await?;
-    Ok(())
+    let resp = post_telegram(url, params.to_string()).await?;
+    // The URL (and token) is not in the body, so the whole body is safe to report.
+    let ok = serde_json::from_str::<serde_json::Value>(&resp)?
+        .get("ok")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    if ok {
+        Ok(())
+    } else {
+        bail!("telegram sendMessage not ok: {resp}")
+    }
 }
 
 pub async fn send_2fa_code_to_telegram(text: &str, bot: TelegramBot) -> ResultType<()> {
